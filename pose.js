@@ -15,6 +15,7 @@ const FIG = {
   ls:[.12,-.30,0], rs:[-.12,-.30,0], le:[.165,-.15,0], re:[-.165,-.15,0], lw:[.205,-.01,.01], rw:[-.205,-.01,.01],
   lh:[.068,0,0], rh:[-.068,0,0], lk:[.072,.24,.01], rk:[-.072,.24,.01], la:[.072,.47,0], ra:[-.072,.47,0], lt:[.075,.495,.07], rt:[-.075,.495,.07]
 };
+const TPOSE = {...FIG, le:[.26,-.30,0], re:[-.26,-.30,0], lw:[.40,-.30,0], rw:[-.40,-.30,0]};
 const HANDS = {...FIG, le:[.15,-.13,.06], re:[-.15,-.13,.06], lw:[.09,-.24,.22], rw:[-.09,-.24,.22]};
 const LIMBS = [['ls','le',.07],['le','lw',.055],['rs','re',.07],['re','rw',.055],['lh','lk',.09],['lk','la',.07],['rh','rk',.09],['rk','ra',.07],['la','lt',.05],['ra','rt',.05]];
 const HEAD_R = .062;
@@ -26,7 +27,7 @@ function turned(fig, yawDeg){
 }
 
 // Where the outline sits in the frame for each framing type (fractions of frame size).
-function placement(frame, W, H){
+function placement(frame, W, H, wide){
   if(frame === 'head'){ // head top at 12%, shoulders at 70%
     const scale = Math.min(.58 * H / (.49 - .30), .78 * W / .30);
     return {scale, cx: W / 2, top: .12 * H, from: -.49};
@@ -35,13 +36,14 @@ function placement(frame, W, H){
     const scale = Math.min(.5 * H / .3, .7 * W / .34);
     return {scale, cx: W / 2, top: .1 * H, from: -.49};
   }
-  const scale = Math.min(.86 * H / 1, .9 * W / .46);
+  const scale = Math.min(.86 * H / 1, .9 * W / (wide ? .88 : .46));
   return {scale, cx: W / 2, top: (H - scale) / 2, from: -.49};
 }
 
 export function ghostPoints(target, W, H){
-  const fig = turned(target.frame === 'hands' ? HANDS : FIG, target.yaw ?? 0);
-  const p = placement(target.frame, W, H);
+  const armsOut = target.arms === 'out';
+  const fig = turned(target.frame === 'hands' ? HANDS : armsOut ? TPOSE : FIG, target.yaw ?? 0);
+  const p = placement(target.frame, W, H, armsOut);
   const map = k => ({x: p.cx + fig[k].x * p.scale, y: p.top + (fig[k].y - p.from) * p.scale, d: fig[k].d});
   const pts = {}; for(const k of Object.keys(fig)) pts[k] = map(k);
   return {pts, scale: p.scale};
@@ -128,9 +130,10 @@ export function analyse(res, target, W, H, motion){
   // 1. Framing and distance
   if(target.frame === 'body'){
     const headTop = lm[N].y - span * .9;
-    const feetIn = vis(lm, LA, .4) && vis(lm, RA, .4) && Math.max(lm[LA].y, lm[RA].y) < .985;
+    const FEET = [LA, RA, 29, 30, 31, 32];
+    const feetIn = FEET.every(i => vis(lm, i, .4)) && Math.max(...FEET.map(i => lm[i].y)) < .98;
     if(headTop < 0) issues.push({key: 'headcut', text: 'Your head is cut off. Step back a little'});
-    else if(!feetIn) issues.push({key: 'feet', text: 'Step back so your feet are in the frame'});
+    else if(!feetIn) issues.push({key: 'feet', text: 'Step back until your shoes are in the picture'});
     else if(ratio < .62) issues.push({key: 'far', text: 'Come a little closer to the camera'});
   } else if(target.frame === 'head'){
     if(lm[N].y - span * 1.05 < 0) issues.push({key: 'headcut', text: 'Your head is cut off. Step back or tilt the phone up'});
@@ -153,8 +156,15 @@ export function analyse(res, target, W, H, motion){
     } else {
       let want = target.yaw;
       if(target.eitherSide) want = Math.sign(yaw || 1) * Math.abs(want);
-      const diff = wrap(want - yaw), tol = Math.abs(want) >= 80 ? 25 : 18;
-      if(Math.abs(diff) > tol) issues.push({key: 'turn', text: turnText(diff)});
+      const diff = wrap(want - yaw), side = Math.abs(want) >= 80, tol = side ? 20 : 18;
+      if(Math.abs(diff) > tol){
+        if(side){
+          const shoulder = want > 0 ? 'left' : 'right';
+          if(Math.abs(diff) > 110) issues.push({key: 'wrongside', text: `Wrong side. Turn the other way until your ${shoulder} shoulder points at the camera`});
+          else if(Math.abs(yaw) < Math.abs(want)) issues.push({key: 'turn', text: `Keep turning until your ${shoulder} shoulder points at the camera`});
+          else issues.push({key: 'turn', text: `Turn back a little. Your ${shoulder} shoulder should point at the camera`});
+        } else issues.push({key: 'turn', text: turnText(diff)});
+      }
     }
   }
 
@@ -172,7 +182,10 @@ export function analyse(res, target, W, H, motion){
   if(target.arms && (facing || away) && vis(lm, LW, .5) && vis(lm, RW, .5)){
     const armAngle = (s, w) => Math.abs(deg(Math.atan2((lm[w].x - lm[s].x) * W, (lm[w].y - lm[s].y) * H)));
     const a = Math.min(armAngle(LS, LW), armAngle(RS, RW)), b = Math.max(armAngle(LS, LW), armAngle(RS, RW));
-    if(a < 9) issues.push({key: 'arms', text: 'Move your arms slightly away from your body'});
+    if(target.arms === 'out'){
+      if(a < 65) issues.push({key: 'armsout', text: 'Raise both arms straight out to shoulder height'});
+      else if(b > 115) issues.push({key: 'armsdown', text: 'Lower your arms to shoulder height'});
+    } else if(a < 9) issues.push({key: 'arms', text: 'Move your arms slightly away from your body'});
     else if(b > 60) issues.push({key: 'armsup', text: 'Lower your arms a little'});
   }
 

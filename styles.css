@@ -67,7 +67,7 @@ h3{font-size:13px;margin:22px 0 4px;color:var(--muted);text-transform:uppercase;
 p{margin:0 0 14px;color:var(--muted)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 label{display:block;font-size:13px;margin:12px 0 5px;font-weight:650;color:var(--muted)}
-select,input[type=number]{width:100%;background:#0f1311;border:1px solid var(--line2);color:var(--ink);padding:11px 12px;border-radius:11px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9aa69e 50%),linear-gradient(135deg,#9aa69e 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+select,input[type=number],input[type=text],textarea{width:100%;background:#0f1311;border:1px solid var(--line2);color:var(--ink);padding:11px 12px;border-radius:11px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9aa69e 50%),linear-gradient(135deg,#9aa69e 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 input[type=range]{width:100%;accent-color:var(--accent)}
 
 /* Toggle rows */
@@ -130,3 +130,8 @@ ol{padding-left:20px}
   .coach .txt{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+input[type=text],textarea{background-image:none;font-size:15px}
+textarea{resize:vertical;min-height:56px}
+.tip{font-size:13.5px;color:var(--ink);background:#141c12;border:1px solid #33452c;border-radius:12px;padding:10px 12px;margin:12px 0 0}
+#retake{color:var(--accent)}
