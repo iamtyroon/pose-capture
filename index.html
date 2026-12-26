@@ -43,6 +43,7 @@
   <button id="enable" class="btn primary">Enable camera</button>
   <div class="row" style="margin-top:8px"><button id="voiceTest" class="btn">🔊 Test voice</button><button id="start" class="btn" disabled>Start capture</button></div>
   <div id="setupStatus" class="status" role="status">Open in Chrome on your phone, grant camera access, then check framing. Keep the screen on until the ZIP is saved.</div>
+  <p class="tip">💡 Use daylight or white light. Avoid sunset or coloured light, it changes your skin tone in the photos.</p>
   <div id="voiceHelp" class="callout" hidden>
     <b>Your phone isn't speaking.</b> Beeps will still mark each countdown and photo. To get the voice:
     <ol>
@@ -56,10 +57,16 @@
   <h3>Camera</h3>
   <div class="grid2">
     <div><label for="facing">Camera</label><select id="facing"><option value="environment">Rear camera</option><option value="user">Front / selfie</option></select></div>
-    <div><label for="resolution">Video quality</label><select id="resolution"><option value="4k">4K / highest</option><option value="1080">1080p / smaller</option></select></div>
+    <div><label for="resolution">Video size</label><select id="resolution"><option value="1080" selected>1080p · ~30 MB/min</option><option value="720">720p · ~19 MB/min</option><option value="4k">4K · ~90 MB/min</option></select></div>
   </div>
   <div id="lensRow" hidden><label for="lens">Lens</label><select id="lens"></select></div>
   <div id="zoomRow" hidden><label for="zoom">Zoom <span id="zoomVal"></span></label><input id="zoom" type="range"></div>
+
+  <h3>Hair</h3>
+  <div class="group">
+    <label class="toggle"><span>I wear a head covering<small>Skips the hair shots and the hair close-up.</small></span><input type="checkbox" id="covered"></label>
+  </div>
+  <div id="hairRow"><label for="hairType">Hair type, for the close-up shot</label><select id="hairType"><option value="locs">Locs</option><option value="braids">Braids or twists</option><option value="afro">Afro or natural</option><option value="short">Short or other</option></select></div>
 
   <h3>Timing</h3>
   <div class="grid2">
@@ -83,7 +90,15 @@
     <label class="toggle"><span>Slow orbit video<small>Needs a helper; adds head-height and full-body passes.</small></span><input type="checkbox" id="orbit"></label>
   </div>
 
-  <details><summary>Set up your shot</summary><ol><li>Use a plain contrasting wall and shade or a large window.</li><li>Prop your phone steadily at eye height, about 2 m away, with dreads off your face.</li><li>No flash, filters or portrait blur. Wear fitted clothes.</li><li>For the body shots, step back and lower the phone near waist level. For the top and detail shots, reposition or get a helper.</li><li>Keep this page open, the screen awake and the phone plugged in if needed.</li></ol><p>Browser capture cannot guarantee the stock Camera app's full sensor resolution or HDR processing. Still photos are saved without resizing, filters or overlays.</p></details>
+  <h3>About you (optional)</h3>
+  <p class="note" style="margin-top:0">Saved in the ZIP only, to help whoever builds the model.</p>
+  <div class="grid2">
+    <div><label for="height">Height</label><input id="height" type="text" inputmode="text" placeholder="e.g. 178 cm" autocomplete="off"></div>
+    <div><label for="strands">Strand count</label><input id="strands" type="text" inputmode="numeric" placeholder="e.g. about 60 locs" autocomplete="off"></div>
+  </div>
+  <label for="tattoos">Tattoos and which side</label><textarea id="tattoos" rows="2" placeholder="e.g. rose on left forearm; script on right shoulder"></textarea>
+
+  <details><summary>Set up your shot</summary><ol><li>Use a plain contrasting wall and shade or a large window. Avoid sunset or coloured light.</li><li>Prop your phone steadily at eye height, about 2 m away, with your hair off your face.</li><li>No flash, filters or portrait blur. Wear fitted clothes.</li><li>For the body shots, step back and lower the phone near waist level. Check that your shoes are in the picture. For the top and detail shots, reposition or get a helper.</li><li>Keep this page open, the screen awake and the phone plugged in if needed.</li></ol><p>Browser capture cannot guarantee the stock Camera app's full sensor resolution or HDR processing. Still photos are saved without resizing, filters or overlays.</p></details>
 </section>
 
 <section class="panel" id="session" hidden>
@@ -94,6 +109,7 @@
   <p class="instruction" id="poseText"></p>
   <p class="visual" id="phaseText" aria-live="polite"></p>
   <button class="btn primary" id="captureNow" style="margin-top:0">Capture now</button>
+  <button class="btn" id="retake" hidden style="width:100%;margin-top:8px">↺ Retake last photo</button>
   <div class="row" style="margin-top:8px"><button id="pause" class="btn">Pause</button><button id="extra" class="btn">+10 s</button></div>
   <div class="row" style="margin-top:8px"><button id="repeat" class="btn">Repeat</button><button id="skip" class="btn">Skip pose</button></div>
   <div class="next"><p class="note" id="nextPose"></p><button id="finish" class="btn ghostbtn danger" style="width:100%;margin-top:8px">Finish and review</button><p class="note">Pausing poses does not pause the recording. Keep this tab visible.</p></div>
